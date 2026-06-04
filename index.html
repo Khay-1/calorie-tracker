@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraFit | Premium Calorie & Macro Tracker</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A premium client-side Calorie and Macronutrient Tracker. Log food, track water, calculate exercise burn, and monitor weight analytics.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chart.js and Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  
+  <!-- Main Grid Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Header Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="flame" class="icon-fire"></i>
+        </div>
+        <div class="brand-text">
+          <h1>AuraFit</h1>
+          <p>Fuel Your Potential</p>
+        </div>
+      </div>
+      
+      <!-- Date Navigation System -->
+      <div class="date-navigator">
+        <button id="prev-day-btn" class="nav-btn" aria-label="Previous day">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <div class="date-display-container">
+          <i data-lucide="calendar" class="calendar-icon"></i>
+          <span id="current-date-text">Today</span>
+          <input type="date" id="date-picker-input" class="hidden-date-picker">
+        </div>
+        <button id="next-day-btn" class="nav-btn" aria-label="Next day">
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+      
+      <!-- Action Controls -->
+      <div class="header-controls">
+        <button id="open-settings-btn" class="action-btn icon-only" title="Goal Settings">
+          <i data-lucide="sliders"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <div class="grid-layout">
+        
+        <!-- Left Side: Dashboard Stats (Budget Ring, Macros, Water, Preset Quick Add) -->
+        <div class="dashboard-sidebar">
+          
+          <!-- Calorie Budget Circular Card -->
+          <div class="glass-card calorie-budget-card">
+            <h2 class="card-title">Daily Calorie Target</h2>
+            <div class="circle-chart-container">
+              <svg viewBox="0 0 200 200" class="progress-ring">
+                <!-- Track circle -->
+                <circle class="progress-ring-track" cx="100" cy="100" r="80"></circle>
+                <!-- Indicator circle -->
+                <circle id="calorie-progress-fill" class="progress-ring-fill" cx="100" cy="100" r="80"></circle>
+              </svg>
+              <!-- Center Text Content -->
+              <div class="circle-center-text">
+                <span id="net-calorie-value">0</span>
+                <span class="label" id="calorie-status-label">kcal remaining</span>
+              </div>
+            </div>
+            
+            <div class="calorie-summary-equation">
+              <div class="equation-part">
+                <span class="value" id="base-goal-display">2,000</span>
+                <span class="label">Goal</span>
+              </div>
+              <span class="operator">+</span>
+              <div class="equation-part">
+                <span class="value val-positive" id="food-intake-display">0</span>
+                <span class="label">Food</span>
+              </div>
+              <span class="operator">-</span>
+              <div class="equation-part">
+                <span class="value val-negative" id="exercise-burn-display">0</span>
+                <span class="label">Exercise</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Macronutrient breakdown Card -->
+          <div class="glass-card macros-card">
+            <h2 class="card-title">Macronutrients</h2>
+            
+            <!-- Protein -->
+            <div class="macro-row">
+              <div class="macro-info">
+                <div class="macro-name">
+                  <span class="bullet p-bg"></span>
+                  <span>Protein</span>
+                </div>
+                <div class="macro-values">
+                  <span id="protein-consumed">0g</span> / <span id="protein-target" class="muted-target">150g</span>
+                </div>
+              </div>
+              <div class="progress-bar-container">
+                <div id="protein-progress" class="progress-bar-fill p-bg" style="width: 0%;"></div>
+              </div>
+            </div>
+            
+            <!-- Carbs -->
+            <div class="macro-row">
+              <div class="macro-info">
+                <div class="macro-name">
+                  <span class="bullet c-bg"></span>
+                  <span>Carbohydrates</span>
+                </div>
+                <div class="macro-values">
+                  <span id="carbs-consumed">0g</span> / <span id="carbs-target" class="muted-target">200g</span>
+                </div>
+              </div>
+              <div class="progress-bar-container">
+                <div id="carbs-progress" class="progress-bar-fill c-bg" style="width: 0%;"></div>
+              </div>
+            </div>
+            
+            <!-- Fat -->
+            <div class="macro-row">
+              <div class="macro-info">
+                <div class="macro-name">
+                  <span class="bullet f-bg"></span>
+                  <span>Fats</span>
+                </div>
+                <div class="macro-values">
+                  <span id="fat-consumed">0g</span> / <span id="fat-target" class="muted-target">65g</span>
+                </div>
+              </div>
+              <div class="progress-bar-container">
+                <div id="fat-progress" class="progress-bar-fill f-bg" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Water Logging Card -->
+          <div class="glass-card water-card">
+            <div class="card-header-flex">
+              <h2 class="card-title">Water Log</h2>
+              <span class="water-progress-text"><span id="water-current">0</span> / <span id="water-target">2000</span> ml</span>
+            </div>
+            
+            <!-- Interactive Visual Cup System -->
+            <div class="cups-grid" id="water-cups-container">
+              <!-- Dynamically populated or statically loaded with event listeners -->
+            </div>
+            
+            <div class="water-controls">
+              <button id="add-water-250" class="btn btn-secondary btn-sm">
+                <i data-lucide="droplet"></i> +250 ml
+              </button>
+              <button id="add-water-500" class="btn btn-secondary btn-sm">
+                <i data-lucide="droplet"></i> +500 ml
+              </button>
+              <button id="reset-water" class="btn btn-link btn-sm" title="Clear Water Log">
+                Reset
+              </button>
+            </div>
+          </div>
+          
+          <!-- Quick Add Preset Library -->
+          <div class="glass-card presets-card">
+            <h2 class="card-title">Quick Add Preset Food</h2>
+            <div class="search-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="preset-search" placeholder="Search saved presets...">
+            </div>
+            <div class="presets-list" id="presets-list-container">
+              <!-- Dynamically populated preset food items -->
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Right Side: Meal Logs, Exercise Logs, and Visual Trends -->
+        <div class="logs-main-area">
+          
+          <!-- Meal Sections: Breakfast, Lunch, Dinner, Snacks -->
+          <section class="meal-group" data-meal-type="breakfast">
+            <div class="meal-group-header">
+              <div class="meal-title-group">
+                <i data-lucide="coffee" class="meal-icon text-breakfast"></i>
+                <h3>Breakfast</h3>
+              </div>
+              <div class="meal-summary-stats">
+                <span id="breakfast-calories" class="badge">0 kcal</span>
+                <button class="btn btn-primary btn-sm add-meal-item-btn" data-meal-category="Breakfast">
+                  <i data-lucide="plus"></i> Add
+                </button>
+              </div>
+            </div>
+            <div class="meal-items-list" id="breakfast-items-container">
+              <div class="empty-state">No foods logged for breakfast.</div>
+            </div>
+          </section>
+
+          <section class="meal-group" data-meal-type="lunch">
+            <div class="meal-group-header">
+              <div class="meal-title-group">
+                <i data-lucide="soup" class="meal-icon text-lunch"></i>
+                <h3>Lunch</h3>
+              </div>
+              <div class="meal-summary-stats">
+                <span id="lunch-calories" class="badge">0 kcal</span>
+                <button class="btn btn-primary btn-sm add-meal-item-btn" data-meal-category="Lunch">
+                  <i data-lucide="plus"></i> Add
+                </button>
+              </div>
+            </div>
+            <div class="meal-items-list" id="lunch-items-container">
+              <div class="empty-state">No foods logged for lunch.</div>
+            </div>
+          </section>
+
+          <section class="meal-group" data-meal-type="dinner">
+            <div class="meal-group-header">
+              <div class="meal-title-group">
+                <i data-lucide="utensils" class="meal-icon text-dinner"></i>
+                <h3>Dinner</h3>
+              </div>
+              <div class="meal-summary-stats">
+                <span id="dinner-calories" class="badge">0 kcal</span>
+                <button class="btn btn-primary btn-sm add-meal-item-btn" data-meal-category="Dinner">
+                  <i data-lucide="plus"></i> Add
+                </button>
+              </div>
+            </div>
+            <div class="meal-items-list" id="dinner-items-container">
+              <div class="empty-state">No foods logged for dinner.</div>
+            </div>
+          </section>
+
+          <section class="meal-group" data-meal-type="snack">
+            <div class="meal-group-header">
+              <div class="meal-title-group">
+                <i data-lucide="apple" class="meal-icon text-snacks"></i>
+                <h3>Snacks / Other</h3>
+              </div>
+              <div class="meal-summary-stats">
+                <span id="snacks-calories" class="badge">0 kcal</span>
+                <button class="btn btn-primary btn-sm add-meal-item-btn" data-meal-category="Snacks">
+                  <i data-lucide="plus"></i> Add
+                </button>
+              </div>
+            </div>
+            <div class="meal-items-list" id="snacks-items-container">
+              <div class="empty-state">No snacks logged.</div>
+            </div>
+          </section>
+
+          <!-- Exercise Section -->
+          <section class="meal-group exercise-group">
+            <div class="meal-group-header">
+              <div class="meal-title-group">
+                <i data-lucide="dumbbell" class="meal-icon text-exercise"></i>
+                <h3>Exercise</h3>
+              </div>
+              <div class="meal-summary-stats">
+                <span id="exercise-calories-sum" class="badge bg-burn">0 kcal burned</span>
+                <button class="btn btn-primary btn-sm" id="add-exercise-btn">
+                  <i data-lucide="plus"></i> Add Exercise
+                </button>
+              </div>
+            </div>
+            <div class="meal-items-list" id="exercise-items-container">
+              <div class="empty-state">No exercises logged for today.</div>
+            </div>
+          </section>
+
+          <!-- Analytics and Historical Charts -->
+          <div class="glass-card analytics-card">
+            <div class="analytics-header">
+              <h2 class="card-title">Progress & Trends</h2>
+              <div class="weight-logger">
+                <label for="weight-input" class="sr-only">Log Weight</label>
+                <div class="input-with-button">
+                  <input type="number" step="0.1" id="weight-input" placeholder="Today's Weight (kg)">
+                  <button id="save-weight-btn" class="btn btn-secondary btn-sm">Log Weight</button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="chart-wrapper">
+              <canvas id="trends-chart"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+    
+    <!-- Footer Branding -->
+    <footer class="app-footer">
+      <p>&copy; 2026 AuraFit. Sleek, secure local tracking.</p>
+    </footer>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Add Food Item -->
+  <div class="modal-overlay" id="food-modal">
+    <div class="modal-card glass-modal">
+      <div class="modal-header">
+        <h3 id="food-modal-title">Log Food Item</h3>
+        <button class="close-modal-btn" data-close-modal="food-modal">&times;</button>
+      </div>
+      <form id="food-log-form">
+        <div class="form-group">
+          <label for="food-category-select">Meal Category *</label>
+          <select id="food-category-select" required class="form-select">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Snacks">Snacks / Other</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="food-name-input">Food Name *</label>
+          <input type="text" id="food-name-input" placeholder="e.g. Grilled Chicken Breast" required autocomplete="off">
+        </div>
+        
+        <div class="grid-fields-2">
+          <div class="form-group">
+            <label for="food-calories-input">Calories (kcal) *</label>
+            <input type="number" id="food-calories-input" min="0" placeholder="e.g. 165" required>
+          </div>
+          <div class="form-group">
+            <label for="food-protein-input">Protein (g)</label>
+            <input type="number" id="food-protein-input" min="0" placeholder="0">
+          </div>
+        </div>
+        
+        <div class="grid-fields-2">
+          <div class="form-group">
+            <label for="food-carbs-input">Carbs (g)</label>
+            <input type="number" id="food-carbs-input" min="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="food-fat-input">Fat (g)</label>
+            <input type="number" id="food-fat-input" min="0" placeholder="0">
+          </div>
+        </div>
+
+        <div class="form-group flex-row checkbox-group">
+          <input type="checkbox" id="food-save-preset-checkbox" checked>
+          <label for="food-save-preset-checkbox">Save to Presets list for quick addition</label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-link" data-close-modal="food-modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Add Food</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Exercise -->
+  <div class="modal-overlay" id="exercise-modal">
+    <div class="modal-card glass-modal">
+      <div class="modal-header">
+        <h3>Log Exercise</h3>
+        <button class="close-modal-btn" data-close-modal="exercise-modal">&times;</button>
+      </div>
+      <form id="exercise-log-form">
+        <div class="form-group">
+          <label for="exercise-name-input">Exercise Name *</label>
+          <input type="text" id="exercise-name-input" placeholder="e.g. Running, Weightlifting" required autocomplete="off">
+        </div>
+        
+        <div class="grid-fields-2">
+          <div class="form-group">
+            <label for="exercise-duration-input">Duration (minutes)</label>
+            <input type="number" id="exercise-duration-input" min="1" placeholder="30">
+          </div>
+          <div class="form-group">
+            <label for="exercise-calories-input">Calories Burned (kcal) *</label>
+            <input type="number" id="exercise-calories-input" min="0" placeholder="e.g. 240" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-link" data-close-modal="exercise-modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Add Exercise</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Target Goals Settings -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card glass-modal">
+      <div class="modal-header">
+        <h3>Configure Target Goals</h3>
+        <button class="close-modal-btn" data-close-modal="settings-modal">&times;</button>
+      </div>
+      <form id="settings-form">
+        
+        <div class="form-group">
+          <label for="goal-calories-input">Daily Calorie Target (kcal) *</label>
+          <input type="number" id="goal-calories-input" min="100" required>
+        </div>
+        
+        <div class="grid-fields-3">
+          <div class="form-group">
+            <label for="goal-protein-input">Protein (g)</label>
+            <input type="number" id="goal-protein-input" min="0">
+          </div>
+          <div class="form-group">
+            <label for="goal-carbs-input">Carbs (g)</label>
+            <input type="number" id="goal-carbs-input" min="0">
+          </div>
+          <div class="form-group">
+            <label for="goal-fat-input">Fat (g)</label>
+            <input type="number" id="goal-fat-input" min="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="goal-water-input">Daily Water Goal (ml) *</label>
+          <input type="number" id="goal-water-input" min="100" step="50" required>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-link" data-close-modal="settings-modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save Goals</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
